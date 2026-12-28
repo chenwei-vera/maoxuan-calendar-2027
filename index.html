@@ -20,7 +20,7 @@
     line-height: 1.7; padding: 28px 16px 72px;
   }
   .wrap { max-width: 960px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 28px; }
+  header { text-align: center; margin-bottom: 24px; }
   .kicker { font-size: 12px; letter-spacing: 3px; color: var(--red); font-weight: 600; margin-bottom: 8px; }
   h1 { font-family: "Songti SC", "STSong", serif; font-size: 32px; font-weight: 700; margin-bottom: 8px; }
   .sub { font-size: 14.5px; color: var(--muted); }
@@ -30,9 +30,25 @@
     border-radius: 6px; padding: 24px; margin-bottom: 24px;
     box-shadow: 0 10px 30px rgba(34,31,28,0.05);
   }
+  .style-picker {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+  }
+  .style-picker-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .style-btn {
+    appearance: none; border: 1px solid var(--line); background: #F7F3EA; color: var(--ink);
+    padding: 7px 13px; border-radius: 99px; font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease;
+  }
+  .style-btn:hover { border-color: var(--red); color: var(--red); }
+  .style-btn.active { background: var(--red); color: #FBF9F4; border-color: var(--red); font-weight: 600; }
+  .swatch {
+    width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); display: inline-block;
+  }
+
   .controls {
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
   }
   .btn-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   button, .btn-link {
@@ -74,9 +90,11 @@
 
   h2 {
     font-family: "Songti SC", "STSong", serif; font-size: 21px; font-weight: 700;
-    margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
   }
   h2::before { content: ""; width: 4px; height: 18px; background: var(--red); display: inline-block; }
+  .section-note { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+  .section-note strong { color: var(--red); }
   .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
   .setup-card {
     border: 1px solid var(--line); background: #F7F3EA; border-radius: 5px; padding: 20px;
@@ -89,10 +107,6 @@
     background: #EAE2D1; color: #8B2319; padding: 1px 5px; border-radius: 3px;
     font-family: "SF Mono", Menlo, monospace; font-size: 12.5px;
   }
-  .style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-  .style-item { border: 1px solid var(--line); background: #F7F3EA; padding: 10px 12px; border-radius: 4px; }
-  .style-item .m { font-size: 11.5px; color: var(--red); font-weight: 700; }
-  .style-item .t { font-family: "Songti SC", serif; font-size: 15px; font-weight: 700; margin-top: 2px; }
   footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 20px; }
 </style>
 </head>
@@ -101,10 +115,20 @@
   <header>
     <div class="kicker">MAOXUAN CALENDAR · 2027</div>
     <h1>2027 毛选日历</h1>
-    <p class="sub">全年 365 天每日一页 · 六韵双月轮换 · iPhone 锁屏 &amp; Mac 桌面自动更新</p>
+    <p class="sub">全年 365 天每日一页 · 6 套风格任选 · iPhone 锁屏 &amp; Mac 桌面每日自动更新</p>
   </header>
 
   <section class="panel">
+    <div class="style-picker">
+      <span class="style-picker-label">选择风格：</span>
+      <button class="style-btn active" data-style="b" onclick="setStyle('b')"><span class="swatch" style="background:#EFE6D4"></span>宣纸朱印（默认）</button>
+      <button class="style-btn" data-style="a" onclick="setStyle('a')"><span class="swatch" style="background:#F6F4EE"></span>现代单向历</button>
+      <button class="style-btn" data-style="e" onclick="setStyle('e')"><span class="swatch" style="background:#1B2D2B"></span>松烟青黛</button>
+      <button class="style-btn" data-style="f" onclick="setStyle('f')"><span class="swatch" style="background:#E9EAE5"></span>瑞士建筑网格</button>
+      <button class="style-btn" data-style="d" onclick="setStyle('d')"><span class="swatch" style="background:#EAE6DC"></span>铅字报刊</button>
+      <button class="style-btn" data-style="c" onclick="setStyle('c')"><span class="swatch" style="background:#141518"></span>暗夜玄墨</button>
+    </div>
+
     <div class="controls">
       <div class="btn-group">
         <button id="btn-iphone" class="active" onclick="setMode('iphone')">iPhone 锁屏</button>
@@ -118,14 +142,15 @@
     </div>
 
     <div class="quick-dates">
-      <span>双月风格快速预览：</span>
-      <span class="chip" onclick="jumpTo('2027-01-01')">元旦 · 宣纸朱印</span>
-      <span class="chip" onclick="jumpTo('2027-02-06')">春节 · 宣纸朱印</span>
-      <span class="chip" onclick="jumpTo('2027-04-05')">清明 · 现代单向历</span>
-      <span class="chip" onclick="jumpTo('2027-06-09')">端午 · 松烟青黛</span>
-      <span class="chip" onclick="jumpTo('2027-08-08')">七夕立秋 · 瑞士网格</span>
-      <span class="chip" onclick="jumpTo('2027-10-01')">国庆 · 铅字报刊</span>
-      <span class="chip" onclick="jumpTo('2027-12-26')">12.26 · 暗夜玄墨</span>
+      <span>精选节日预览：</span>
+      <span class="chip" onclick="jumpTo('2027-01-01')">元旦</span>
+      <span class="chip" onclick="jumpTo('2027-02-06')">春节</span>
+      <span class="chip" onclick="jumpTo('2027-04-05')">清明</span>
+      <span class="chip" onclick="jumpTo('2027-06-09')">端午</span>
+      <span class="chip" onclick="jumpTo('2027-08-08')">七夕 · 立秋</span>
+      <span class="chip" onclick="jumpTo('2027-09-15')">中秋</span>
+      <span class="chip" onclick="jumpTo('2027-10-01')">国庆</span>
+      <span class="chip" onclick="jumpTo('2027-12-26')">12.26</span>
     </div>
 
     <div class="preview-box">
@@ -139,20 +164,21 @@
 
   <section class="panel">
     <h2>开启每日自动换壁纸（零文件夹、30 秒搞定）</h2>
+    <p class="section-note">当前已选定：<strong id="current-style-name">宣纸朱印</strong>（切换上方风格按钮，下方下载链接会自动切换为对应风格专属版本）</p>
     <div class="two-col">
       <div class="setup-card">
         <div>
           <h3>iPhone 每日自动更新</h3>
           <ol>
-            <li>用 Safari 点下方按钮下载 <code>2027毛选日历.shortcut</code>，点击「添加快捷指令」完成导入（无需下载图片，也不占手机空间）。</li>
+            <li>用 Safari 点下方按钮下载快捷指令，点击「添加快捷指令」导入（无需下载图片，也不占手机空间）。</li>
             <li>设置每天定时自动运行：
-              <br>• <strong>新版 iOS</strong>：在「快捷指令」里点 <code>+</code> 新建 → 选顶部定时触发器设为每天 <code>06:00</code>（立即运行）→ 底部搜索添加「运行快捷指令」→ 选「2027毛选日历」→ 返回即可。
-              <br>• <strong>旧版 iOS</strong>：底部「自动化」→ <code>+</code> →「特定时间」<code>06:00</code> → 选「立即运行」→ 下一步选「2027毛选日历」。
+              <br>• <strong>新版 iOS</strong>：在「快捷指令」里点 <code>+</code> 新建 → 选顶部定时触发器设为每天 <code>06:00</code>（立即运行）→ 底部搜索添加「运行快捷指令」→ 选刚导入的「2027毛选日历」→ 返回即可。
+              <br>• <strong>旧版 iOS</strong>：底部「自动化」→ <code>+</code> →「特定时间」<code>06:00</code> → 选「立即运行」→ 下一步选刚导入的快捷指令。
             </li>
           </ol>
         </div>
         <div>
-          <a class="btn-link btn-primary" href="downloads/2027毛选日历.shortcut" download="2027毛选日历.shortcut">下载 iPhone 快捷指令（22 KB）</a>
+          <a id="dl-shortcut" class="btn-link btn-primary" href="downloads/2027毛选日历-宣纸朱印.shortcut" download="2027毛选日历-宣纸朱印.shortcut">下载「宣纸朱印」iPhone 快捷指令（22 KB）</a>
         </div>
       </div>
 
@@ -160,28 +186,16 @@
         <div>
           <h3>Mac 桌面每日自动更新</h3>
           <ol>
-            <li>点下方按钮下载 <code>Mac一键开启每日更新.command</code>（仅 2 KB，自动联网拉取当日壁纸，不占磁盘）。</li>
-            <li>在「下载」文件夹里<strong>右键点击该文件 → 打开</strong>（首次需右键允许运行），看到「已开启」提示即完成！</li>
+            <li>点下方按钮下载专属风格的 Mac 开启脚本（仅 2 KB，每天自动联网拉取当天壁纸）。</li>
+            <li>在「下载」文件夹里<strong>右键点击该文件 → 打开</strong>（首次需右键允许运行），看到「已开启」即完成。</li>
             <li>每天 <code>00:05</code>、<code>06:30</code> 及每次开机登录会自动切换为当日桌面壁纸。</li>
           </ol>
         </div>
         <div class="btn-group">
-          <a class="btn-link btn-primary" href="downloads/Mac一键开启每日更新.command" download="Mac一键开启每日更新.command">下载 Mac 一键开启脚本</a>
-          <a class="btn-link" href="downloads/Mac关闭每日更新.command" download="Mac关闭每日更新.command">关闭/卸载脚本</a>
+          <a id="dl-mac" class="btn-link btn-primary" href="downloads/Mac开启-宣纸朱印.command" download="Mac开启-宣纸朱印.command">下载「宣纸朱印」Mac 一键脚本</a>
+          <a class="btn-link" href="downloads/Mac关闭每日更新.command" download="Mac关闭每日更新.command">关闭/卸载</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>全年六韵 · 双月轮换</h2>
-    <div class="style-grid">
-      <div class="style-item"><div class="m">1–2 月</div><div class="t">宣纸朱印</div></div>
-      <div class="style-item"><div class="m">3–4 月</div><div class="t">现代单向历</div></div>
-      <div class="style-item"><div class="m">5–6 月</div><div class="t">松烟青黛</div></div>
-      <div class="style-item"><div class="m">7–8 月</div><div class="t">瑞士建筑网格</div></div>
-      <div class="style-item"><div class="m">9–10 月</div><div class="t">铅字报刊</div></div>
-      <div class="style-item"><div class="m">11–12 月</div><div class="t">暗夜玄墨</div></div>
     </div>
   </section>
 
@@ -189,20 +203,38 @@
 </div>
 
 <script>
+  const STYLES = {
+    b: { name: '宣纸朱印', prefix: '', shortcut: '2027毛选日历-宣纸朱印.shortcut', mac: 'Mac开启-宣纸朱印.command' },
+    a: { name: '现代单向历', prefix: 'styles/a/', shortcut: '2027毛选日历-现代单向历.shortcut', mac: 'Mac开启-现代单向历.command' },
+    e: { name: '松烟青黛', prefix: 'styles/e/', shortcut: '2027毛选日历-松烟青黛.shortcut', mac: 'Mac开启-松烟青黛.command' },
+    f: { name: '瑞士建筑网格', prefix: 'styles/f/', shortcut: '2027毛选日历-瑞士建筑网格.shortcut', mac: 'Mac开启-瑞士建筑网格.command' },
+    d: { name: '铅字报刊', prefix: 'styles/d/', shortcut: '2027毛选日历-铅字报刊.shortcut', mac: 'Mac开启-铅字报刊.command' },
+    c: { name: '暗夜玄墨', prefix: 'styles/c/', shortcut: '2027毛选日历-暗夜玄墨.shortcut', mac: 'Mac开启-暗夜玄墨.command' },
+  };
+
+  let currentStyle = 'b';
   let mode = 'iphone';
   const picker = document.getElementById('date-picker');
   const img = document.getElementById('preview-img');
   const dl = document.getElementById('download-btn');
 
-  // 如果用户当前日期就在 2027 年内，自动定位到今天；否则默认展示 2027-01-01
-  (function initDate() {
+  (function init() {
     const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    if (y === 2027) picker.value = `${y}-${m}-${d}`;
+    if (now.getFullYear() === 2027) {
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      picker.value = `2027-${m}-${d}`;
+    }
     render();
   })();
+
+  function setStyle(s) {
+    currentStyle = s;
+    document.querySelectorAll('.style-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.style === s);
+    });
+    render();
+  }
 
   function setMode(m) {
     mode = m;
@@ -229,10 +261,22 @@
 
   function render() {
     const iso = picker.value || '2027-01-01';
-    const src = `${mode}/${iso}.jpg`;
+    const st = STYLES[currentStyle];
+    const src = `${st.prefix}${mode}/${iso}.jpg`;
     img.src = src;
     dl.href = src;
-    dl.download = `${iso}-${mode}.jpg`;
+    dl.download = `${iso}-${st.name}-${mode}.jpg`;
+
+    document.getElementById('current-style-name').textContent = st.name;
+    const sc = document.getElementById('dl-shortcut');
+    sc.href = `downloads/${st.shortcut}`;
+    sc.download = st.shortcut;
+    sc.textContent = `下载「${st.name}」iPhone 快捷指令（22 KB）`;
+
+    const mc = document.getElementById('dl-mac');
+    mc.href = `downloads/${st.mac}`;
+    mc.download = st.mac;
+    mc.textContent = `下载「${st.name}」Mac 一键脚本`;
   }
 </script>
 </body>
